@@ -334,11 +334,245 @@
       font-size: 0.78rem;
       color: var(--muted);
     }
+
+    .sub-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+      margin: 16px 0 10px;
+    }
+    .sub-label:first-of-type { margin-top: 0; }
+
+    .task-hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin: 0 0 8px;
+      line-height: 1.4;
+    }
+
+    .ad-bar {
+      height: 6px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .ad-bar > i {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-dim), #34d399);
+      border-radius: 99px;
+      transition: width 0.2s linear;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .btn-row .btn { margin-top: 0; }
+
+    .btn-chip {
+      background: rgba(0, 180, 255, 0.12);
+      border: 1px solid rgba(0, 152, 234, 0.35);
+    }
+    .btn-chip:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .guess-row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+      margin-top: 10px;
+    }
+    .guess-row input {
+      margin-bottom: 0;
+      flex: 1;
+      max-width: 120px;
+    }
+    .guess-row .btn {
+      margin-top: 0;
+      width: auto;
+      min-width: 120px;
+      flex: 1;
+    }
+
+    .tap-panel {
+      margin-top: 12px;
+      padding: 18px;
+      border-radius: var(--radius-md);
+      border: 1px dashed rgba(0, 152, 234, 0.4);
+      text-align: center;
+      background: rgba(0, 0, 0, 0.2);
+    }
+    .tap-panel strong {
+      display: block;
+      font-size: 1.6rem;
+      color: var(--success);
+      margin: 6px 0;
+    }
+    .tap-go {
+      min-height: 120px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      color: var(--muted);
+      user-select: none;
+    }
+    .tap-go.active {
+      color: var(--text);
+      background: rgba(0, 152, 234, 0.1);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+    }
+
+    .dice-face {
+      font-size: 2.5rem;
+      line-height: 1;
+      margin: 8px 0;
+      min-height: 2.5rem;
+    }
+
+    .opt-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+    .opt-row:last-of-type { border-bottom: none; }
+    .opt-row span { color: var(--muted); font-size: 0.8rem; }
+
+    .switch {
+      position: relative;
+      width: 48px;
+      height: 28px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform 0.2s ease;
+    }
+    .switch.on {
+      background: rgba(0, 152, 234, 0.5);
+      border-color: var(--accent-dim);
+    }
+    .switch.on::after { transform: translateX(20px); }
+
+    .ad-slot {
+      border: 1px dashed rgba(148, 163, 184, 0.35);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      text-align: center;
+      background: rgba(0, 0, 0, 0.18);
+      min-height: 56px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .ad-slot span.ad-slot-title {
+      font-size: 0.68rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .ad-slot small {
+      font-size: 0.72rem;
+      color: rgba(148, 163, 184, 0.65);
+      max-width: 280px;
+      line-height: 1.35;
+    }
+
+    .profile-meta {
+      margin-top: 8px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .ref-badge-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .ref-badge {
+      font-family: ui-monospace, monospace;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: rgba(0, 152, 234, 0.15);
+      border: 1px solid rgba(0, 152, 234, 0.35);
+      color: var(--accent);
+    }
+
+    .ref-startapp-line {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 8px;
+      word-break: break-all;
+      font-family: ui-monospace, monospace;
+    }
+
+    .card--mining {
+      border-color: rgba(52, 211, 153, 0.25);
+      background: linear-gradient(165deg, rgba(20, 27, 38, 0.92), rgba(10, 40, 35, 0.18));
+    }
+    .mining-pending-wrap {
+      margin: 12px 0;
+      text-align: center;
+    }
+    .mining-pending-wrap .mining-num {
+      font-size: 1.85rem;
+      font-weight: 700;
+      color: var(--success);
+      animation: pulse-soft 2.5s ease-in-out infinite;
+    }
+    @keyframes pulse-soft {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.82; }
+    }
+    .mining-gears {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
   </style>
 </head>
 <body>
   <div class="shell">
     <div class="brand">Faucet Mining</div>
+
+    <div id="appTopAd" class="ad-slot">
+      <span class="ad-slot-title">Espacio publicitario · banner</span>
+      <small>Aquí puedes insertar AdSense, Telegram Ads o tu propio creativo (responsive).</small>
+    </div>
 
     <div id="loading" class="card loading-card">
       <div class="spinner"></div>
@@ -354,6 +588,7 @@
           <div class="identity">
             <h1 id="displayName">Usuario</h1>
             <div class="handle" id="username"></div>
+            <div class="profile-meta" id="profileTelegramMeta"></div>
           </div>
         </div>
         <div class="balance-block">
@@ -363,11 +598,29 @@
         </div>
       </div>
 
+      <div id="heroBelowAd" class="ad-slot">
+        <span class="ad-slot-title">Espacio publicitario · inline</span>
+        <small>Bloque cuadrado o rectánculo medio · cada usuario conserva su propio código ref debajo.</small>
+      </div>
+
       <div class="card">
-        <div class="section-label">Enlace de afiliado</div>
+        <div class="section-label">Cuenta Telegram · referidos</div>
+        <p class="task-hint">
+          Tu usuario se crea con los datos de Telegram (nombre, @ y foto). Cada persona tiene un
+          <strong>código ref distinto</strong> y un enlace único para invitar.
+        </p>
+        <div class="ref-badge-row">
+          <span class="ref-badge" id="refCodeBadge">—</span>
+          <span class="muted" style="font-size: 0.78rem">Tu código · no lo compartas con bots sospechosos</span>
+        </div>
         <p class="ref-hint hidden" id="refRewardLine"></p>
+        <div class="muted" style="font-size: 0.72rem; margin-bottom: 6px">Enlace completo (Mini App)</div>
         <div class="ref-box" id="refLink"></div>
-        <button type="button" class="btn btn-secondary" id="copyRef">Copiar enlace</button>
+        <div class="ref-startapp-line" id="refStartApp"></div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-secondary" id="copyRef">Copiar enlace</button>
+          <button type="button" class="btn btn-primary" id="btnShareRef">Compartir referido</button>
+        </div>
       </div>
 
       <div class="card bonus-row">
@@ -375,6 +628,74 @@
           Reclamar bonus (+<span id="bonusAmt">0</span> TON)
         </button>
         <div class="bonus-hint" id="bonusHint"></div>
+      </div>
+
+      <div class="card card--mining">
+        <div class="section-label">Minería pasiva</div>
+        <p class="mining-gears">Genera TON con el tiempo (servidor). Pulsa recolectar cuando alcance el mínimo.</p>
+        <div class="mining-pending-wrap">
+          <span class="mining-num" id="miningPending">0</span>
+          <span class="unit" style="color: var(--muted); font-size: 1rem"> TON pendientes</span>
+        </div>
+        <p class="bonus-hint" id="miningHint"></p>
+        <button type="button" class="btn btn-primary" id="btnMiningClaim">⚡ Recolectar minería</button>
+      </div>
+
+      <div id="tasksAboveAd" class="ad-slot">
+        <span class="ad-slot-title">Espacio publicitario · antes de tareas</span>
+        <small>Zona alta visibilidad antes de juegos y anuncios recompensados.</small>
+      </div>
+
+      <div class="card">
+        <div class="section-label">Ganar más TON</div>
+        <p class="task-hint">Anuncio simulado, mini juegos y ráfaga de toques. Las cantidades las define el servidor.</p>
+
+        <div class="sub-label">Ver anuncio (simulado)</div>
+        <div class="ad-bar" aria-hidden="true"><i id="adProgress"></i></div>
+        <p class="task-hint" id="adHint"></p>
+        <button type="button" class="btn btn-secondary" id="btnAdWatch">Iniciar 12 s de “anuncio”</button>
+        <button type="button" class="btn btn-primary" id="btnAdClaim" disabled>Reclamar recompensa</button>
+
+        <div class="sub-label">Moneda</div>
+        <p class="task-hint" id="coinHint"></p>
+        <div class="btn-row">
+          <button type="button" class="btn btn-chip" id="btnCara">Cara</button>
+          <button type="button" class="btn btn-chip" id="btnCruz">Cruz</button>
+        </div>
+
+        <div class="sub-label">Adivina el número (1–10)</div>
+        <p class="task-hint" id="guessHint"></p>
+        <div class="guess-row">
+          <input type="number" id="guessNum" min="1" max="10" step="1" placeholder="5">
+          <button type="button" class="btn btn-primary" id="btnGuess">Probar</button>
+        </div>
+
+        <div class="sub-label">Dado</div>
+        <p class="task-hint" id="diceHint"></p>
+        <div class="dice-face" id="diceFace"></div>
+        <button type="button" class="btn btn-secondary" id="btnDice">Tirar dado</button>
+
+        <div class="sub-label">Ráfaga de toques</div>
+        <p class="task-hint" id="tapHint"></p>
+        <button type="button" class="btn btn-secondary" id="btnTapStart">Iniciar ráfaga</button>
+        <div id="tapPanel" class="tap-panel hidden">
+          <div>Toca rápido el área</div>
+          <strong id="tapCountNum">0</strong>
+          <div class="muted" style="font-size:0.8rem">Toques · <span id="tapMsLeft">0</span> ms</div>
+          <div class="tap-go" id="tapZone">Pulsa “listo” arriba y luego aquí</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-label">Opciones</div>
+        <div class="opt-row">
+          <div>Vibración al ganar<br><span>usa Telegram Haptics</span></div>
+          <div class="switch on" id="swHaptic" role="switch" aria-checked="true"></div>
+        </div>
+        <div class="opt-row">
+          <div>Sonido suave<br><span>clic al tocar (experimental)</span></div>
+          <div class="switch" id="swSound" role="switch" aria-checked="false"></div>
+        </div>
       </div>
 
       <div class="card">
@@ -447,6 +768,221 @@
       return { ok: r.ok, status: r.status, data: j };
     }
 
+    let adWatchedSec = 0;
+    let adTickTimer = null;
+    const tapState = { req: 12, maxMs: 3500 };
+    let tapRound = null;
+
+    let miningCooldownUntil = 0;
+    let miningTicker = null;
+
+    function mergeTelegramClient(p) {
+      const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
+      if (!u || !p) return p || {};
+      const pick = (apiVal, tgVal) => {
+        const a = apiVal != null && String(apiVal).trim();
+        return a ? apiVal : tgVal || "";
+      };
+      return {
+        ...p,
+        first_name: pick(p.first_name, u.first_name),
+        last_name: pick(p.last_name, u.last_name),
+        username: pick(p.username, u.username),
+        photo_url: pick(p.photo_url, u.photo_url),
+        telegram_id: p.telegram_id || u.id,
+      };
+    }
+
+    function computeLiveMiningPending(m) {
+      if (!m || !m.checkpoint_at) return Number(m.pending_ton || 0);
+      const cp = Date.parse(m.checkpoint_at);
+      if (Number.isNaN(cp)) return Number(m.pending_ton || 0);
+      const hours = (Date.now() - cp) / 3600000;
+      const raw = hours * Number(m.rate_ton_per_hour || 0);
+      const cap = Number(m.max_pending_ton || 0);
+      return Math.min(cap, Math.max(0, raw));
+    }
+
+    function syncMiningFromProfile(m) {
+      window.__miningSnap = m || null;
+      if (!m) return;
+      if (!m.can_claim && (m.next_claim_seconds || 0) > 0) {
+        miningCooldownUntil = Date.now() + Number(m.next_claim_seconds) * 1000;
+      } else {
+        miningCooldownUntil = 0;
+      }
+    }
+
+    function refreshMiningUi() {
+      const m = window.__miningSnap;
+      const numEl = document.getElementById("miningPending");
+      const hint = document.getElementById("miningHint");
+      const btn = document.getElementById("btnMiningClaim");
+      if (!numEl || !hint || !btn) return;
+      if (!m) {
+        numEl.textContent = "0";
+        hint.textContent = "";
+        btn.disabled = true;
+        return;
+      }
+      const pend = computeLiveMiningPending(m);
+      numEl.textContent = pend.toFixed(6);
+      const minC = Number(m.min_claim_ton || 0);
+      const cdLeft =
+        miningCooldownUntil > Date.now()
+          ? Math.ceil((miningCooldownUntil - Date.now()) / 1000)
+          : 0;
+      const rate = Number(m.rate_ton_per_hour || 0);
+      const cap = Number(m.max_pending_ton || 0);
+      hint.textContent =
+        "~" +
+        rate.toFixed(4) +
+        " TON/h · máx. acumulado " +
+        cap.toFixed(4) +
+        " · mín. cobro " +
+        minC.toFixed(6) +
+        (cdLeft > 0 ? " · espera " + fmtCd(cdLeft) : "");
+      btn.disabled = pend < minC || cdLeft > 0;
+    }
+
+    function shareReferral(url, intro) {
+      if (!url || url.indexOf("http") !== 0) {
+        tg.showAlert("No hay un enlace válido para compartir.");
+        return;
+      }
+      const text = intro || "Únete con mi enlace de referido:";
+      if (typeof tg.shareUrl === "function") {
+        tg.shareUrl({ url: url, text: text });
+        return;
+      }
+      if (navigator.share) {
+        navigator.share({ title: "Faucet Mining", text: text + " " + url, url: url }).catch(function () {
+          navigator.clipboard.writeText(url).then(function () {
+            tg.showPopup({ message: "Enlace copiado" });
+          });
+        });
+        return;
+      }
+      navigator.clipboard.writeText(url).then(function () {
+        tg.showPopup({ message: "Enlace copiado · pégalo donde quieras" });
+      });
+    }
+
+    function loadOpts() {
+      const hOn = localStorage.getItem("optHaptic") !== "0";
+      const sOn = localStorage.getItem("optSound") === "1";
+      const elH = document.getElementById("swHaptic");
+      const elS = document.getElementById("swSound");
+      if (elH) {
+        elH.classList.toggle("on", hOn);
+        elH.setAttribute("aria-checked", hOn ? "true" : "false");
+      }
+      if (elS) {
+        elS.classList.toggle("on", sOn);
+        elS.setAttribute("aria-checked", sOn ? "true" : "false");
+      }
+    }
+
+    function hapticSuccess() {
+      if (localStorage.getItem("optHaptic") === "0") return;
+      try {
+        tg.HapticFeedback.notificationOccurred("success");
+      } catch (e) {}
+    }
+
+    function clickSound() {
+      if (localStorage.getItem("optSound") !== "1") return;
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        const ctx = new Ctx();
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.connect(g);
+        g.connect(ctx.destination);
+        o.frequency.value = 660;
+        g.gain.value = 0.04;
+        o.start();
+        setTimeout(() => {
+          try {
+            o.stop();
+            ctx.close();
+          } catch (e2) {}
+        }, 50);
+      } catch (e) {}
+    }
+
+    function fmtCd(sec) {
+      if (sec == null || sec <= 0) return "";
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return "Espera ~" + m + "m " + s + "s";
+    }
+
+    function updateTasksUI(tasks) {
+      if (!tasks) return;
+      window.__lastTasks = tasks;
+      const ad = tasks.ad || {};
+      const coin = tasks.coinflip || {};
+      const guess = tasks.guess || {};
+      const dice = tasks.dice || {};
+      const tap = tasks.tap || {};
+
+      const adHint = document.getElementById("adHint");
+      const rewardAd = Number(ad.reward_ton || 0).toFixed(4);
+      let adMsg =
+        "Hoy " + (ad.watched_today ?? 0) + "/" + (ad.max_per_day ?? 0) +
+        " · +" + rewardAd + " TON";
+      if (!ad.can) {
+        if ((ad.watched_today ?? 0) >= (ad.max_per_day ?? 999)) adMsg += " · Límite diario.";
+        else adMsg += " · " + fmtCd(ad.next_seconds);
+      } else adMsg += " · Puedes ver anuncio.";
+      adHint.textContent = adMsg;
+
+      const canClaimAd = !!ad.can && adWatchedSec >= 10;
+      document.getElementById("btnAdClaim").disabled = !canClaimAd;
+      document.getElementById("btnAdWatch").disabled = !ad.can;
+
+      document.getElementById("coinHint").textContent =
+        "+" + Number(coin.reward_ton || 0).toFixed(4) +
+        " TON si aciertas · " +
+        (coin.can ? "Tu turno." : fmtCd(coin.next_seconds) || "Cooldown.");
+      document.getElementById("btnCara").disabled = !coin.can;
+      document.getElementById("btnCruz").disabled = !coin.can;
+
+      document.getElementById("guessHint").textContent =
+        "+" + Number(guess.reward_ton || 0).toFixed(4) +
+        " TON si aciertas · " +
+        (guess.can ? "Tu turno." : fmtCd(guess.next_seconds) || "Cooldown.");
+      document.getElementById("btnGuess").disabled = !guess.can;
+
+      const minW = dice.min_win != null ? dice.min_win : 5;
+      document.getElementById("diceHint").textContent =
+        "+" + Number(dice.reward_ton || 0).toFixed(4) +
+        " TON si sale ≥ " + minW + " · " +
+        (dice.can ? "Tira." : fmtCd(dice.next_seconds) || "Cooldown.");
+      document.getElementById("btnDice").disabled = !dice.can;
+
+      tapState.req = tap.required_taps != null ? tap.required_taps : 12;
+      tapState.maxMs = tap.max_ms != null ? tap.max_ms : 3500;
+      document.getElementById("tapHint").textContent =
+        "Toca " + tapState.req + " veces en < " + tapState.maxMs + " ms · +" +
+        Number(tap.reward_ton || 0).toFixed(4) +
+        " TON · " +
+        (tap.can ? "Listo." : fmtCd(tap.next_seconds) || "Cooldown.");
+      document.getElementById("btnTapStart").disabled = !tap.can;
+    }
+
+    function resetAdBar() {
+      adWatchedSec = 0;
+      const bar = document.getElementById("adProgress");
+      if (bar) bar.style.width = "0%";
+      if (adTickTimer) {
+        clearInterval(adTickTimer);
+        adTickTimer = null;
+      }
+    }
+
     function setAvatar(p) {
       const img = document.getElementById("avatar");
       const initials = initialsFromProfile(p);
@@ -478,6 +1014,10 @@
     }
 
     function renderProfile(p) {
+      p = mergeTelegramClient(p);
+      const tu = tg.initDataUnsafe && tg.initDataUnsafe.user;
+      const lang = tu && tu.language_code ? tu.language_code : "";
+
       const full = [p.first_name, p.last_name].filter(Boolean).join(" ").trim();
       const uname = (p.username || "").trim();
       document.getElementById("displayName").textContent =
@@ -485,10 +1025,26 @@
       document.getElementById("username").textContent =
         full && uname ? "@" + uname : full ? "" : uname ? "@" + uname : "";
 
+      document.getElementById("profileTelegramMeta").textContent =
+        "ID Telegram: " +
+        (p.telegram_id != null ? p.telegram_id : "—") +
+        (lang ? " · idioma: " + lang : "");
+
       document.getElementById("balance").textContent = Number(p.balance_ton).toFixed(4);
+
+      const code = (p.ref_code || "").trim();
+      document.getElementById("refCodeBadge").textContent = code || "—";
 
       const linkEl = document.getElementById("refLink");
       const affLink = (p.affiliate_link || "").trim();
+      const startParam = (p.referral_startapp_param || (code ? "ref_" + code : "")).trim();
+      const rsa = document.getElementById("refStartApp");
+      if (startParam && code) {
+        rsa.textContent =
+          "Parámetro único por usuario (Mini App): " + startParam + " · bot @" + (p.referral_bot_username || "");
+      } else {
+        rsa.textContent = "";
+      }
       if (affLink) {
         linkEl.textContent = affLink;
         linkEl.classList.remove("ref-box--empty");
@@ -528,6 +1084,14 @@
         const sec = s % 60;
         hint.textContent = "Próximo bonus en ~" + m + " min " + sec + " s";
       }
+
+      syncMiningFromProfile(p.mining);
+      refreshMiningUi();
+      if (!miningTicker) {
+        miningTicker = setInterval(refreshMiningUi, 1000);
+      }
+
+      updateTasksUI(p.tasks);
     }
 
     async function loadWithdrawals() {
@@ -565,7 +1129,195 @@
       }
 
       renderProfile(data.profile);
+      loadOpts();
       await loadWithdrawals();
+
+      document.getElementById("swHaptic").onclick = function () {
+        const on = !this.classList.contains("on");
+        this.classList.toggle("on", on);
+        this.setAttribute("aria-checked", on ? "true" : "false");
+        localStorage.setItem("optHaptic", on ? "1" : "0");
+      };
+      document.getElementById("swSound").onclick = function () {
+        const on = !this.classList.contains("on");
+        this.classList.toggle("on", on);
+        this.setAttribute("aria-checked", on ? "true" : "false");
+        localStorage.setItem("optSound", on ? "1" : "0");
+      };
+
+      document.getElementById("btnAdWatch").onclick = () => {
+        const t = window.__lastTasks;
+        if (!t || !t.ad || !t.ad.can) return;
+        resetAdBar();
+        document.getElementById("btnAdWatch").disabled = true;
+        let elapsed = 0;
+        const bar = document.getElementById("adProgress");
+        adTickTimer = setInterval(() => {
+          elapsed += 0.25;
+          adWatchedSec = Math.min(12, Math.floor(elapsed));
+          bar.style.width = Math.min(100, (elapsed / 12) * 100) + "%";
+          if (elapsed >= 12) {
+            clearInterval(adTickTimer);
+            adTickTimer = null;
+            adWatchedSec = 12;
+            document.getElementById("btnAdWatch").disabled = false;
+            updateTasksUI(window.__lastTasks);
+            hapticSuccess();
+          }
+        }, 250);
+      };
+
+      document.getElementById("btnAdClaim").onclick = async () => {
+        const t = window.__lastTasks;
+        if (!t || !t.ad || !t.ad.can || adWatchedSec < 10) return;
+        const { ok, data } = await postJson("/api/task/ad", { watched_sec: adWatchedSec });
+        if (ok && data.ok) {
+          resetAdBar();
+          renderProfile(data.profile);
+          hapticSuccess();
+          tg.showPopup({ message: " +" + Number(t.ad.reward_ton).toFixed(4) + " TON por anuncio" });
+        } else {
+          tg.showAlert((data && data.error) || "No disponible");
+          if (data && data.profile) renderProfile(data.profile);
+        }
+      };
+
+      document.getElementById("btnCara").onclick = async () => {
+        const { ok, data } = await postJson("/api/game/coinflip", { side: "cara" });
+        if (ok && data.ok) {
+          renderProfile(data.profile);
+          tg.showPopup({
+            message: (data.win ? "¡Ganaste! " : "Salió ") + (data.result || "") + (data.win ? "" : " · Suerte la próxima"),
+          });
+          if (data.win) hapticSuccess();
+        } else {
+          tg.showAlert((data && data.error) || "No disponible");
+          if (data && data.profile) renderProfile(data.profile);
+        }
+      };
+      document.getElementById("btnCruz").onclick = async () => {
+        const { ok, data } = await postJson("/api/game/coinflip", { side: "cruz" });
+        if (ok && data.ok) {
+          renderProfile(data.profile);
+          tg.showPopup({
+            message: (data.win ? "¡Ganaste! " : "Salió ") + (data.result || "") + (data.win ? "" : " · Suerte la próxima"),
+          });
+          if (data.win) hapticSuccess();
+        } else {
+          tg.showAlert((data && data.error) || "No disponible");
+          if (data && data.profile) renderProfile(data.profile);
+        }
+      };
+
+      document.getElementById("btnGuess").onclick = async () => {
+        const raw = document.getElementById("guessNum").value;
+        const n = parseInt(raw, 10);
+        if (isNaN(n) || n < 1 || n > 10) {
+          tg.showAlert("Elige un número del 1 al 10.");
+          return;
+        }
+        const { ok, data } = await postJson("/api/game/guess", { n: n });
+        if (ok && data.ok) {
+          renderProfile(data.profile);
+          tg.showPopup({
+            message: data.win
+              ? "¡Acertaste! Era el " + data.secret
+              : "Era el " + data.secret + " · Inténtalo luego",
+          });
+          if (data.win) hapticSuccess();
+        } else {
+          tg.showAlert((data && data.error) || "No disponible");
+          if (data && data.profile) renderProfile(data.profile);
+        }
+      };
+
+      document.getElementById("btnDice").onclick = async () => {
+        const { ok, data } = await postJson("/api/game/dice", {});
+        const face = document.getElementById("diceFace");
+        if (ok && data.ok) {
+          face.textContent = "🎲 " + data.roll;
+          renderProfile(data.profile);
+          const minW =
+            (data.profile.tasks && data.profile.tasks.dice && data.profile.tasks.dice.min_win) || 5;
+          tg.showPopup({
+            message: data.win
+              ? "\u00A1Ganaste con un " + data.roll + "!"
+              : "Salió " + data.roll + ". Gana si sale \u2265 " + minW,
+          });
+          if (data.win) hapticSuccess();
+        } else {
+          face.textContent = "";
+          tg.showAlert((data && data.error) || "No disponible");
+          if (data && data.profile) renderProfile(data.profile);
+        }
+      };
+
+      function endTapRound() {
+        if (tapRound && tapRound.interval) {
+          clearInterval(tapRound.interval);
+        }
+        tapRound = null;
+        const zone = document.getElementById("tapZone");
+        zone.classList.remove("active");
+        zone.textContent = "Pulsa “Iniciar ráfaga” de nuevo";
+      }
+
+      document.getElementById("btnTapStart").onclick = () => {
+        const t = window.__lastTasks;
+        if (!t || !t.tap || !t.tap.can) return;
+        document.getElementById("tapPanel").classList.remove("hidden");
+        const zone = document.getElementById("tapZone");
+        zone.classList.add("active");
+        zone.textContent = "¡Toca aquí rápido!";
+        document.getElementById("tapCountNum").textContent = "0";
+        document.getElementById("tapMsLeft").textContent = String(tapState.maxMs);
+        const start = performance.now();
+        tapRound = { count: 0, start: start, active: true };
+        const iv = setInterval(() => {
+          if (!tapRound || !tapRound.active) return;
+          const left = tapState.maxMs - (performance.now() - tapRound.start);
+          document.getElementById("tapMsLeft").textContent = String(Math.max(0, Math.floor(left)));
+          if (left <= 0) {
+            tapRound.active = false;
+            clearInterval(iv);
+            endTapRound();
+            tg.showAlert("Tiempo agotado · vuelve a intentarlo tras el cooldown.");
+          }
+        }, 40);
+        tapRound.interval = iv;
+      };
+
+      document.getElementById("tapZone").onclick = async () => {
+        if (!tapRound || !tapRound.active) return;
+        tapRound.count++;
+        clickSound();
+        document.getElementById("tapCountNum").textContent = String(tapRound.count);
+        const elapsed = performance.now() - tapRound.start;
+        if (tapRound.count >= tapState.req && elapsed <= tapState.maxMs) {
+          tapRound.active = false;
+          clearInterval(tapRound.interval);
+          tapRound.interval = null;
+          const { ok, data } = await postJson("/api/game/tap", {
+            taps: tapRound.count,
+            elapsed_ms: Math.floor(elapsed),
+          });
+          endTapRound();
+          if (ok && data.ok) {
+            renderProfile(data.profile);
+            hapticSuccess();
+            const rw =
+              data.profile.tasks && data.profile.tasks.tap
+                ? Number(data.profile.tasks.tap.reward_ton || 0).toFixed(4)
+                : "";
+            tg.showPopup({
+              message: rw ? "\u00A1Ráfaga completada! +" + rw + " TON" : "\u00A1Ráfaga completada!",
+            });
+          } else {
+            tg.showAlert((data && data.error) || "Error");
+            if (data && data.profile) renderProfile(data.profile);
+          }
+        }
+      };
 
       document.getElementById("copyRef").onclick = () => {
         const t = document.getElementById("refLink").textContent.trim();
@@ -577,6 +1329,28 @@
           tg.showPopup({ message: "Enlace copiado" });
           tg.HapticFeedback.notificationOccurred("success");
         });
+      };
+
+      document.getElementById("btnShareRef").onclick = function () {
+        const url = document.getElementById("refLink").textContent.trim();
+        shareReferral(url, "Únete a Faucet Mining con mi referido:");
+      };
+
+      document.getElementById("btnMiningClaim").onclick = async function () {
+        const { ok, data } = await postJson("/api/mining/claim", {});
+        if (ok && data.ok) {
+          renderProfile(data.profile);
+          hapticSuccess();
+          tg.showPopup({
+            message:
+              "\u00A1Minería recolectada! +" +
+              Number(data.claimed_ton || 0).toFixed(6) +
+              " TON",
+          });
+        } else {
+          tg.showAlert((data && data.error) || "No disponible");
+          if (data && data.profile) renderProfile(data.profile);
+        }
       };
 
       document.getElementById("btnBonus").onclick = async () => {

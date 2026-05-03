@@ -12,6 +12,14 @@ Opcional:
   BONUS_HOURLY_TON  — TON del reclamo cada hora (default 0.01)
   BONUS_TON         — alias legado de BONUS_HOURLY_TON si no defines BONUS_HOURLY_TON
   BONUS_REFERRAL_TON — TON que gana el invitador cuando un referido se registra (default 0)
+  Tareas / anuncios / juegos (recompensas en TON, ajustables):
+  REWARD_AD_TON, AD_COOLDOWN_SEC, AD_MAX_PER_DAY
+  REWARD_COINFLIP_TON, COINFLIP_COOLDOWN_SEC
+  REWARD_GUESS_TON, GUESS_COOLDOWN_SEC
+  REWARD_DICE_TON, DICE_MIN_WIN (1–6, gana si el dado >= este valor), DICE_COOLDOWN_SEC
+  REWARD_TAP_TON, TAP_REQUIRED, TAP_MAX_MS, TAP_COOLDOWN_SEC
+  Minería pasiva:
+  MINING_RATE_TON_PER_HOUR, MINING_MAX_PENDING_TON, MINING_CLAIM_COOLDOWN_SEC, MIN_MIN_CLAIM_TON
 """
 
 from __future__ import annotations
@@ -57,6 +65,50 @@ def _bonus_referral_ton() -> float:
 
 BONUS_HOURLY_TON = _bonus_hourly_ton()
 BONUS_REFERRAL_TON = _bonus_referral_ton()
+
+
+def _float_env(key: str, default: float) -> float:
+    if _env_nonempty(key):
+        return float(os.environ[key])
+    return default
+
+
+def _int_env(key: str, default: int) -> int:
+    if _env_nonempty(key):
+        return int(os.environ[key])
+    return default
+
+
+REWARD_AD_TON = _float_env("REWARD_AD_TON", 0.005)
+AD_COOLDOWN_SEC = _int_env("AD_COOLDOWN_SEC", 3600)
+AD_MAX_PER_DAY = _int_env("AD_MAX_PER_DAY", 12)
+
+REWARD_COINFLIP_TON = _float_env("REWARD_COINFLIP_TON", 0.002)
+COINFLIP_COOLDOWN_SEC = _int_env("COINFLIP_COOLDOWN_SEC", 45)
+
+REWARD_GUESS_TON = _float_env("REWARD_GUESS_TON", 0.008)
+GUESS_COOLDOWN_SEC = _int_env("GUESS_COOLDOWN_SEC", 90)
+
+REWARD_DICE_TON = _float_env("REWARD_DICE_TON", 0.004)
+DICE_MIN_WIN = max(1, min(6, _int_env("DICE_MIN_WIN", 5)))
+DICE_COOLDOWN_SEC = _int_env("DICE_COOLDOWN_SEC", 120)
+
+REWARD_TAP_TON = _float_env("REWARD_TAP_TON", 0.003)
+TAP_REQUIRED = max(3, _int_env("TAP_REQUIRED", 12))
+TAP_MAX_MS = max(500, _int_env("TAP_MAX_MS", 3500))
+TAP_COOLDOWN_SEC = _int_env("TAP_COOLDOWN_SEC", 60)
+
+TASK_AD = "ad"
+TASK_COINFLIP = "coinflip"
+TASK_GUESS = "guess"
+TASK_DICE = "dice"
+TASK_TAP = "tap"
+TASK_MINING = "mining_claim"
+
+MINING_RATE_TON_PER_HOUR = _float_env("MINING_RATE_TON_PER_HOUR", 0.004)
+MINING_MAX_PENDING_TON = _float_env("MINING_MAX_PENDING_TON", 0.12)
+MINING_CLAIM_COOLDOWN_SEC = _int_env("MINING_CLAIM_COOLDOWN_SEC", 120)
+MIN_MIN_CLAIM_TON = _float_env("MIN_MIN_CLAIM_TON", 0.00005)
 
 BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = BASE_DIR / "miniapp.db"
@@ -137,8 +189,155 @@ def init_db() -> None:
                 created_at TEXT NOT NULL
             );
             CREATE INDEX IF NOT EXISTS idx_users_ref ON users(ref_code);
+            CREATE TABLE IF NOT EXISTS task_claims (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                telegram_id INTEGER NOT NULL,
+                task_type TEXT NOT NULL,
+                reward_ton REAL NOT NULL,
+                created_at TEXT NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS idx_task_claims_user_type ON task_claims(telegram_id, task_type);
             """
         )
+        try:
+            conn.execute("ALTER TABLE users ADD COLUMN mining_checkpoint_at TEXT")
+        except sqlite3.OperationalError:
+            pass
+        conn.execute(
+            "UPDATE users SET mining_checkpoint_at = COALESCE(mining_checkpoint_at, created_at)"
+        )
+
+
+def _parse_dt(iso: str) -> datetime | None:
+    try:
+        dt = datetime.fromisoformat(iso.replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt
+    except Exception:
+        return None
+
+
+def _cooldown_state(
+    conn: sqlite3.Connection, tid: int, task_type: str, cooldown_sec: int
+) -> tuple[bool, int]:
+    r = conn.execute(
+        """SELECT created_at FROM task_claims
+           WHERE telegram_id=? AND task_type=? ORDER BY id DESC LIMIT 1""",
+        (tid, task_type),
+    ).fetchone()
+    if not r:
+        return True, 0
+    last = _parse_dt(r["created_at"])
+    if last is None:
+        return True, 0
+    elapsed = (utc_now() - last).total_seconds()
+    if elapsed >= cooldown_sec:
+        return True, 0
+    return False, int(cooldown_sec - elapsed)
+
+
+def _ad_count_today(conn: sqlite3.Connection, tid: int) -> int:
+    start = utc_now().replace(hour=0, minute=0, second=0, microsecond=0)
+    start_s = start.isoformat()
+    r = conn.execute(
+        """SELECT COUNT(*) AS c FROM task_claims
+           WHERE telegram_id=? AND task_type=? AND created_at >= ?""",
+        (tid, TASK_AD, start_s),
+    ).fetchone()
+    return int(r["c"] if r else 0)
+
+
+def _record_task(conn: sqlite3.Connection, tid: int, task_type: str, reward_ton: float) -> None:
+    conn.execute(
+        """INSERT INTO task_claims (telegram_id, task_type, reward_ton, created_at)
+           VALUES (?,?,?,?)""",
+        (tid, task_type, reward_ton, utc_now().isoformat()),
+    )
+    if reward_ton > 0:
+        conn.execute(
+            "UPDATE users SET balance_ton = balance_ton + ? WHERE telegram_id = ?",
+            (reward_ton, tid),
+        )
+
+
+def build_tasks_state(conn: sqlite3.Connection, tid: int) -> dict:
+    ad_can_cd, ad_next = _cooldown_state(conn, tid, TASK_AD, AD_COOLDOWN_SEC)
+    ad_today = _ad_count_today(conn, tid)
+    ad_can = ad_can_cd and ad_today < AD_MAX_PER_DAY
+
+    def pack(task: str, cd: int, reward: float) -> dict:
+        can, nxt = _cooldown_state(conn, tid, task, cd)
+        return {"reward_ton": reward, "can": can, "next_seconds": nxt}
+
+    return {
+        "ad": {
+            "reward_ton": REWARD_AD_TON,
+            "can": ad_can,
+            "next_seconds": ad_next if not ad_can_cd else 0,
+            "watched_today": ad_today,
+            "max_per_day": AD_MAX_PER_DAY,
+        },
+        "coinflip": pack(TASK_COINFLIP, COINFLIP_COOLDOWN_SEC, REWARD_COINFLIP_TON),
+        "guess": pack(TASK_GUESS, GUESS_COOLDOWN_SEC, REWARD_GUESS_TON),
+        "dice": {
+            **pack(TASK_DICE, DICE_COOLDOWN_SEC, REWARD_DICE_TON),
+            "min_win": DICE_MIN_WIN,
+        },
+        "tap": {
+            **pack(TASK_TAP, TAP_COOLDOWN_SEC, REWARD_TAP_TON),
+            "required_taps": TAP_REQUIRED,
+            "max_ms": TAP_MAX_MS,
+        },
+    }
+
+
+def compute_mining_pending(row: sqlite3.Row) -> float:
+    ck = row["mining_checkpoint_at"] if row["mining_checkpoint_at"] else row["created_at"]
+    dt = _parse_dt(str(ck))
+    if dt is None:
+        return 0.0
+    hours = (utc_now() - dt).total_seconds() / 3600.0
+    raw = hours * MINING_RATE_TON_PER_HOUR
+    return round(min(max(raw, 0.0), MINING_MAX_PENDING_TON), 9)
+
+
+def build_mining_state(conn: sqlite3.Connection, row: sqlite3.Row) -> dict:
+    tid = int(row["telegram_id"])
+    pending = compute_mining_pending(row)
+    can_cd, next_s = _cooldown_state(conn, tid, TASK_MINING, MINING_CLAIM_COOLDOWN_SEC)
+    can_claim = pending >= MIN_MIN_CLAIM_TON and can_cd
+    ck = row["mining_checkpoint_at"] or row["created_at"]
+    return {
+        "pending_ton": pending,
+        "checkpoint_at": str(ck),
+        "rate_ton_per_hour": MINING_RATE_TON_PER_HOUR,
+        "max_pending_ton": MINING_MAX_PENDING_TON,
+        "min_claim_ton": MIN_MIN_CLAIM_TON,
+        "can_claim": can_claim,
+        "next_claim_seconds": 0 if can_cd else next_s,
+    }
+
+
+def _profile_with_tasks(conn: sqlite3.Connection, row: sqlite3.Row) -> dict:
+    p = row_to_profile(row)
+    p["tasks"] = build_tasks_state(conn, tid)
+    p["mining"] = build_mining_state(conn, row)
+    return p
+
+
+def _auth_tid() -> int | None:
+    if not request.is_json:
+        return None
+    init_data = request.json.get("initData")
+    parsed = validate_telegram_init_data(init_data or "")
+    if not parsed:
+        return None
+    tg_user = get_user_from_validated(parsed)
+    if not tg_user:
+        return None
+    ensure_user(tg_user, None)
+    return int(tg_user["id"])
 
 
 def ensure_user(tg_user: dict, invited_by: int | None) -> sqlite3.Row:
@@ -157,9 +356,9 @@ def ensure_user(tg_user: dict, invited_by: int | None) -> sqlite3.Row:
             now = utc_now().isoformat()
             conn.execute(
                 """INSERT INTO users
-                (telegram_id, username, first_name, last_name, photo_url, balance_ton, ref_code, invited_by, last_bonus_at, created_at)
-                VALUES (?, ?, ?, ?, ?, 0, ?, ?, NULL, ?)""",
-                (tid, username, first_name, last_name, photo_url, ref_code, invited_by, now),
+                (telegram_id, username, first_name, last_name, photo_url, balance_ton, ref_code, invited_by, last_bonus_at, created_at, mining_checkpoint_at)
+                VALUES (?, ?, ?, ?, ?, 0, ?, ?, NULL, ?, ?)""",
+                (tid, username, first_name, last_name, photo_url, ref_code, invited_by, now, now),
             )
             if invited_by is not None and BONUS_REFERRAL_TON > 0:
                 inv = conn.execute(
@@ -225,6 +424,8 @@ def row_to_profile(row: sqlite3.Row) -> dict:
         "photo_url": row["photo_url"],
         "balance_ton": round(row["balance_ton"], 9),
         "ref_code": code,
+        "referral_startapp_param": f"ref_{code}",
+        "referral_bot_username": BOT_USERNAME,
         "affiliate_link": ref_link,
         "can_claim_bonus": can_bonus,
         "next_bonus_seconds": next_bonus_sec,
@@ -248,7 +449,9 @@ def api_me():
     if inviter_id is not None and inviter_id == int(tg_user["id"]):
         inviter_id = None
     row = ensure_user(tg_user, inviter_id)
-    return jsonify({"ok": True, "profile": row_to_profile(row)})
+    with db() as conn:
+        profile = _profile_with_tasks(conn, row)
+    return jsonify({"ok": True, "profile": profile})
 
 
 @app.route("/api/bonus", methods=["POST"])
@@ -292,7 +495,161 @@ def api_bonus():
             (new_bal, now, tid),
         )
         row = conn.execute("SELECT * FROM users WHERE telegram_id = ?", (tid,)).fetchone()
-    return jsonify({"ok": True, "profile": row_to_profile(row)})
+        profile = _profile_with_tasks(conn, row)
+    return jsonify({"ok": True, "profile": profile})
+
+
+@app.route("/api/task/ad", methods=["POST"])
+def api_task_ad():
+    tid = _auth_tid()
+    if tid is None:
+        return jsonify({"ok": False, "error": "initData inválido"}), 401
+    if not request.is_json:
+        return jsonify({"ok": False, "error": "JSON requerido"}), 400
+    try:
+        watched_sec = int(request.json.get("watched_sec", 0))
+    except (TypeError, ValueError):
+        watched_sec = 0
+    if watched_sec < 10:
+        return jsonify({"ok": False, "error": "Debes ver al menos 10 s (simulación de anuncio)."}), 400
+    with db() as conn:
+        if _ad_count_today(conn, tid) >= AD_MAX_PER_DAY:
+            return jsonify({"ok": False, "error": "Límite diario de anuncios alcanzado."}), 429
+        can_cd, next_s = _cooldown_state(conn, tid, TASK_AD, AD_COOLDOWN_SEC)
+        if not can_cd:
+            return jsonify(
+                {"ok": False, "error": "Espera antes del próximo anuncio.", "next_seconds": next_s}
+            ), 429
+        _record_task(conn, tid, TASK_AD, REWARD_AD_TON)
+        row = conn.execute("SELECT * FROM users WHERE telegram_id = ?", (tid,)).fetchone()
+        profile = _profile_with_tasks(conn, row)
+    return jsonify({"ok": True, "profile": profile})
+
+
+@app.route("/api/game/coinflip", methods=["POST"])
+def api_game_coinflip():
+    tid = _auth_tid()
+    if tid is None:
+        return jsonify({"ok": False, "error": "initData inválido"}), 401
+    if not request.is_json:
+        return jsonify({"ok": False, "error": "JSON requerido"}), 400
+    side = (request.json.get("side") or "").strip().lower()
+    if side not in ("cara", "cruz"):
+        return jsonify({"ok": False, "error": "Elige cara o cruz."}), 400
+    choice = "heads" if side == "cara" else "tails"
+    flip = secrets.choice(["heads", "tails"])
+    win = flip == choice
+    result_es = "cara" if flip == "heads" else "cruz"
+    with db() as conn:
+        can, next_s = _cooldown_state(conn, tid, TASK_COINFLIP, COINFLIP_COOLDOWN_SEC)
+        if not can:
+            return jsonify({"ok": False, "error": "En cooldown.", "next_seconds": next_s}), 429
+        reward = REWARD_COINFLIP_TON if win else 0.0
+        _record_task(conn, tid, TASK_COINFLIP, reward)
+        row = conn.execute("SELECT * FROM users WHERE telegram_id = ?", (tid,)).fetchone()
+        profile = _profile_with_tasks(conn, row)
+    return jsonify({"ok": True, "win": win, "result": result_es, "profile": profile})
+
+
+@app.route("/api/game/guess", methods=["POST"])
+def api_game_guess():
+    tid = _auth_tid()
+    if tid is None:
+        return jsonify({"ok": False, "error": "initData inválido"}), 401
+    if not request.is_json:
+        return jsonify({"ok": False, "error": "JSON requerido"}), 400
+    try:
+        n = int(request.json.get("n"))
+    except (TypeError, ValueError):
+        return jsonify({"ok": False, "error": "Número inválido."}), 400
+    if n < 1 or n > 10:
+        return jsonify({"ok": False, "error": "Elige un número del 1 al 10."}), 400
+    secret = secrets.randbelow(10) + 1
+    win = secret == n
+    with db() as conn:
+        can, next_s = _cooldown_state(conn, tid, TASK_GUESS, GUESS_COOLDOWN_SEC)
+        if not can:
+            return jsonify({"ok": False, "error": "En cooldown.", "next_seconds": next_s}), 429
+        reward = REWARD_GUESS_TON if win else 0.0
+        _record_task(conn, tid, TASK_GUESS, reward)
+        row = conn.execute("SELECT * FROM users WHERE telegram_id = ?", (tid,)).fetchone()
+        profile = _profile_with_tasks(conn, row)
+    return jsonify({"ok": True, "win": win, "secret": secret, "profile": profile})
+
+
+@app.route("/api/game/dice", methods=["POST"])
+def api_game_dice():
+    tid = _auth_tid()
+    if tid is None:
+        return jsonify({"ok": False, "error": "initData inválido"}), 401
+    roll = secrets.randbelow(6) + 1
+    win = roll >= DICE_MIN_WIN
+    with db() as conn:
+        can, next_s = _cooldown_state(conn, tid, TASK_DICE, DICE_COOLDOWN_SEC)
+        if not can:
+            return jsonify({"ok": False, "error": "En cooldown.", "next_seconds": next_s}), 429
+        reward = REWARD_DICE_TON if win else 0.0
+        _record_task(conn, tid, TASK_DICE, reward)
+        row = conn.execute("SELECT * FROM users WHERE telegram_id = ?", (tid,)).fetchone()
+        profile = _profile_with_tasks(conn, row)
+    return jsonify({"ok": True, "win": win, "roll": roll, "profile": profile})
+
+
+@app.route("/api/game/tap", methods=["POST"])
+def api_game_tap():
+    tid = _auth_tid()
+    if tid is None:
+        return jsonify({"ok": False, "error": "initData inválido"}), 401
+    if not request.is_json:
+        return jsonify({"ok": False, "error": "JSON requerido"}), 400
+    try:
+        taps = int(request.json.get("taps", 0))
+        elapsed_ms = int(request.json.get("elapsed_ms", 999999))
+    except (TypeError, ValueError):
+        return jsonify({"ok": False, "error": "Datos inválidos."}), 400
+    if taps < TAP_REQUIRED or elapsed_ms > TAP_MAX_MS:
+        return jsonify({"ok": False, "error": "Completa la ráfaga: toques suficientes a tiempo."}), 400
+    with db() as conn:
+        can, next_s = _cooldown_state(conn, tid, TASK_TAP, TAP_COOLDOWN_SEC)
+        if not can:
+            return jsonify({"ok": False, "error": "En cooldown.", "next_seconds": next_s}), 429
+        _record_task(conn, tid, TASK_TAP, REWARD_TAP_TON)
+        row = conn.execute("SELECT * FROM users WHERE telegram_id = ?", (tid,)).fetchone()
+        profile = _profile_with_tasks(conn, row)
+    return jsonify({"ok": True, "profile": profile})
+
+
+@app.route("/api/mining/claim", methods=["POST"])
+def api_mining_claim():
+    tid = _auth_tid()
+    if tid is None:
+        return jsonify({"ok": False, "error": "initData inválido"}), 401
+    with db() as conn:
+        row = conn.execute("SELECT * FROM users WHERE telegram_id = ?", (tid,)).fetchone()
+        if not row:
+            return jsonify({"ok": False, "error": "Usuario no existe"}), 404
+        pending = compute_mining_pending(row)
+        can_cd, next_s = _cooldown_state(conn, tid, TASK_MINING, MINING_CLAIM_COOLDOWN_SEC)
+        if pending < MIN_MIN_CLAIM_TON:
+            return jsonify({"ok": False, "error": "Acumula más minería antes de cobrar."}), 400
+        if not can_cd:
+            return jsonify(
+                {"ok": False, "error": "Espera antes de cobrar la minería de nuevo.", "next_seconds": next_s}
+            ), 429
+        now = utc_now().isoformat()
+        conn.execute(
+            """UPDATE users SET balance_ton = balance_ton + ?, mining_checkpoint_at = ?
+               WHERE telegram_id = ?""",
+            (pending, now, tid),
+        )
+        conn.execute(
+            """INSERT INTO task_claims (telegram_id, task_type, reward_ton, created_at)
+               VALUES (?,?,?,?)""",
+            (tid, TASK_MINING, pending, utc_now().isoformat()),
+        )
+        row = conn.execute("SELECT * FROM users WHERE telegram_id = ?", (tid,)).fetchone()
+        profile = _profile_with_tasks(conn, row)
+    return jsonify({"ok": True, "claimed_ton": pending, "profile": profile})
 
 
 @app.route("/api/withdraw", methods=["POST"])
@@ -333,7 +690,8 @@ def api_withdraw():
             (tid, amt, address or None, utc_now().isoformat()),
         )
         row = conn.execute("SELECT * FROM users WHERE telegram_id = ?", (tid,)).fetchone()
-    return jsonify({"ok": True, "message": "Solicitud de retiro registrada", "profile": row_to_profile(row)})
+        profile = _profile_with_tasks(conn, row)
+    return jsonify({"ok": True, "message": "Solicitud de retiro registrada", "profile": profile})
 
 
 @app.route("/api/withdrawals", methods=["POST"])
