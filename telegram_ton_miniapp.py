@@ -392,3 +392,6 @@ def main():
 
 if __name__ == "__main__":
     main()
+else:
+    # WSGI (p. ej. gunicorn en Railpack/Railway): no llama main(); inicializa BD igualmente.
+    init_db()

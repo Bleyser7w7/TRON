@@ -3,138 +3,395 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>TON Perfil</title>
+  <meta name="theme-color" content="#0a0e14">
+  <title>Faucet Mining</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #0d1117;
-      --card: #161b22;
-      --border: #30363d;
-      --text: #e6edf3;
-      --muted: #8b949e;
-      --accent: #0098ea;
-      --ok: #3fb950;
-      --warn: #d29922;
+      --bg0: #070a0f;
+      --bg1: #0d1219;
+      --surface: rgba(22, 28, 38, 0.72);
+      --surface-solid: #141b26;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(0, 152, 234, 0.35);
+      --text: #f0f4f8;
+      --muted: #94a3b8;
+      --accent: #00b4ff;
+      --accent-dim: #0098ea;
+      --accent-glow: rgba(0, 180, 255, 0.22);
+      --success: #34d399;
+      --danger: #fb7185;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+      --safe-bottom: env(safe-area-inset-bottom, 12px);
+      font-family: "DM Sans", system-ui, -apple-system, sans-serif;
     }
+
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
       min-height: 100vh;
-      padding: 16px;
-      padding-bottom: 32px;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse 120% 80% at 50% -20%, rgba(0, 152, 234, 0.18), transparent 55%),
+        radial-gradient(ellipse 80% 50% at 100% 50%, rgba(52, 211, 153, 0.06), transparent 45%),
+        linear-gradient(180deg, var(--bg1) 0%, var(--bg0) 100%);
+      padding: 12px 16px calc(24px + var(--safe-bottom));
+      -webkit-font-smoothing: antialiased;
     }
+
+    .shell {
+      max-width: 420px;
+      margin: 0 auto;
+    }
+
+    .brand {
+      text-align: center;
+      padding: 8px 0 16px;
+      letter-spacing: 0.22em;
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
     .card {
-      background: var(--card);
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-      margin-bottom: 16px;
+      border-radius: var(--radius-lg);
+      padding: 18px 18px 20px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
     }
+
+    .card--hero {
+      border-color: rgba(0, 152, 234, 0.2);
+      background: linear-gradient(145deg, rgba(20, 27, 38, 0.95) 0%, rgba(14, 18, 26, 0.88) 100%);
+    }
+
     .profile-row {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 14px;
     }
+
+    .avatar-wrap {
+      flex-shrink: 0;
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      padding: 3px;
+      background: linear-gradient(135deg, var(--accent), #34d399);
+      box-shadow: 0 0 24px var(--accent-glow);
+    }
+
     .avatar {
-      width: 72px;
-      height: 72px;
+      display: block;
+      width: 100%;
+      height: 100%;
       border-radius: 50%;
       object-fit: cover;
-      background: var(--border);
-      border: 2px solid var(--accent);
-    }
-    h1 { font-size: 1.25rem; margin: 0 0 4px 0; }
-    .balance {
-      font-size: 1.75rem;
-      font-weight: 700;
-      color: var(--accent);
-      margin-top: 12px;
-    }
-    .muted { color: var(--muted); font-size: 0.9rem; }
-    label { display: block; margin-bottom: 6px; font-size: 0.85rem; color: var(--muted); }
-    input {
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #0d1117;
-      color: var(--text);
-      font-size: 1rem;
-      margin-bottom: 12px;
-    }
-    button {
-      width: 100%;
-      padding: 14px;
+      background: var(--surface-solid);
       border: none;
-      border-radius: 12px;
-      font-size: 1rem;
-      font-weight: 600;
-      cursor: pointer;
-      margin-bottom: 10px;
     }
-    .btn-primary { background: var(--accent); color: #fff; }
-    .btn-secondary { background: #21262d; color: var(--text); border: 1px solid var(--border); }
-    .btn-bonus:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .avatar--fallback {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+
+    .identity h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin: 0 0 4px 0;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+    }
+
+    .identity .handle {
+      font-size: 0.88rem;
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .identity .handle:empty { display: none; }
+
+    .balance-block {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .balance-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .balance {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      background: linear-gradient(120deg, #fff 0%, var(--accent) 55%, #5eead4 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      line-height: 1.15;
+    }
+
+    .balance .unit {
+      font-size: 1.15rem;
+      font-weight: 600;
+      opacity: 0.95;
+    }
+
+    .tagline {
+      margin: 10px 0 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .section-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
     .ref-box {
       word-break: break-all;
+      font-size: 0.78rem;
+      line-height: 1.5;
+      font-family: ui-monospace, "Cascadia Code", "Segoe UI Mono", monospace;
+      background: rgba(7, 10, 15, 0.65);
+      color: #cbd5e1;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(0, 152, 234, 0.25);
+      min-height: 3rem;
+      display: flex;
+      align-items: center;
+    }
+
+    .ref-box--empty {
+      color: var(--muted);
+      font-style: italic;
+      font-family: "DM Sans", sans-serif;
+      font-size: 0.85rem;
+    }
+
+    .ref-hint {
       font-size: 0.8rem;
-      background: #0d1117;
-      padding: 12px;
-      border-radius: 10px;
-      border: 1px dashed var(--border);
-      margin-top: 8px;
+      color: var(--muted);
+      margin-top: 10px;
+      line-height: 1.4;
     }
+
+    .btn {
+      width: 100%;
+      padding: 14px 18px;
+      border: none;
+      border-radius: var(--radius-md);
+      font-size: 0.95rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      margin-top: 12px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-dim) 0%, #00b4ff 100%);
+      color: #fff;
+      box-shadow: 0 8px 28px rgba(0, 152, 234, 0.35);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      box-shadow: 0 10px 32px rgba(0, 152, 234, 0.45);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid var(--border);
+      margin-top: 10px;
+    }
+
+    .bonus-row .btn-primary {
+      margin-top: 0;
+    }
+
+    .bonus-hint {
+      margin-top: 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    input {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: rgba(7, 10, 15, 0.55);
+      color: var(--text);
+      font-size: 1rem;
+      font-family: inherit;
+      margin-bottom: 12px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus {
+      border-color: var(--border-strong);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    input::placeholder {
+      color: rgba(148, 163, 184, 0.55);
+    }
+
     .list-item {
-      padding: 10px 0;
+      padding: 12px 0;
       border-bottom: 1px solid var(--border);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
+      color: #cbd5e1;
     }
-    .err { color: #f85149; font-size: 0.85rem; margin-top: 8px; }
+
+    .list-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .err {
+      color: var(--danger);
+      font-size: 0.85rem;
+      margin-top: 10px;
+    }
+
     .hidden { display: none !important; }
+
+    .loading-card {
+      text-align: center;
+      padding: 48px 24px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .spinner {
+      width: 36px;
+      height: 36px;
+      margin: 0 auto 16px;
+      border: 3px solid rgba(0, 152, 234, 0.2);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .footer-bot {
+      text-align: center;
+      padding-top: 8px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
   </style>
 </head>
 <body>
-  <div id="loading" class="card">Cargando…</div>
-  <div id="app" class="hidden">
-    <div class="card">
-      <div class="profile-row">
-        <img id="avatar" class="avatar" alt="" src="">
-        <div>
-          <h1 id="displayName">—</h1>
-          <div class="muted" id="username"></div>
+  <div class="shell">
+    <div class="brand">Faucet Mining</div>
+
+    <div id="loading" class="card loading-card">
+      <div class="spinner"></div>
+      Cargando tu perfil…
+    </div>
+
+    <div id="app" class="hidden">
+      <div class="card card--hero">
+        <div class="profile-row">
+          <div class="avatar-wrap">
+            <img id="avatar" class="avatar" alt="" width="70" height="70" decoding="async">
+          </div>
+          <div class="identity">
+            <h1 id="displayName">Usuario</h1>
+            <div class="handle" id="username"></div>
+          </div>
+        </div>
+        <div class="balance-block">
+          <div class="balance-label">Saldo</div>
+          <div class="balance"><span id="balance">0</span> <span class="unit">TON</span></div>
+          <p class="tagline">Mini App de demostración — reclama bonus y comparte tu enlace.</p>
         </div>
       </div>
-      <div class="balance"><span id="balance">0</span> TON</div>
-      <p class="muted" style="margin-top:8px;">Saldo en la app (demostración).</p>
-    </div>
 
-    <div class="card">
-      <div class="muted">Enlace de afiliado</div>
-      <p class="muted hidden" id="refRewardLine" style="margin-top:10px;"></p>
-      <div class="ref-box" id="refLink"></div>
-      <button type="button" class="btn-secondary" id="copyRef">Copiar enlace</button>
-    </div>
+      <div class="card">
+        <div class="section-label">Enlace de afiliado</div>
+        <p class="ref-hint hidden" id="refRewardLine"></p>
+        <div class="ref-box" id="refLink"></div>
+        <button type="button" class="btn btn-secondary" id="copyRef">Copiar enlace</button>
+      </div>
 
-    <div class="card">
-      <button type="button" class="btn-primary btn-bonus" id="btnBonus">Reclamar bonus (+<span id="bonusAmt">0</span> TON)</button>
-      <div class="muted" id="bonusHint"></div>
-    </div>
+      <div class="card bonus-row">
+        <button type="button" class="btn btn-primary btn-bonus" id="btnBonus">
+          Reclamar bonus (+<span id="bonusAmt">0</span> TON)
+        </button>
+        <div class="bonus-hint" id="bonusHint"></div>
+      </div>
 
-    <div class="card">
-      <label>Cantidad a retirar (TON)</label>
-      <input type="number" id="wdAmount" step="0.01" min="0.01" placeholder="0.10">
-      <label>Dirección TON (opcional)</label>
-      <input type="text" id="wdAddr" placeholder="UQ...">
-      <button type="button" class="btn-primary" id="btnWithdraw">Solicitar retiro</button>
-      <div class="err" id="wdErr"></div>
-    </div>
+      <div class="card">
+        <label for="wdAmount">Cantidad a retirar (TON)</label>
+        <input type="number" id="wdAmount" step="0.01" min="0.01" placeholder="0.10">
+        <label for="wdAddr">Dirección TON (opcional)</label>
+        <input type="text" id="wdAddr" placeholder="UQ…">
+        <button type="button" class="btn btn-primary" id="btnWithdraw">Solicitar retiro</button>
+        <div class="err" id="wdErr"></div>
+      </div>
 
-    <div class="card">
-      <div class="muted" style="margin-bottom:8px;">Últimos retiros</div>
-      <div id="wdList"></div>
+      <div class="card">
+        <div class="section-label">Últimos retiros</div>
+        <div id="wdList"></div>
+      </div>
+
+      <div class="footer-bot" id="footerBot"></div>
     </div>
   </div>
 
@@ -145,8 +402,39 @@
     tg.expand();
     tg.ready();
 
+    const theme = tg.themeParams || {};
+    if (theme.bg_color) {
+      document.documentElement.style.setProperty("--bg0", theme.bg_color);
+    }
+
     function initData() {
       return tg.initData || "";
+    }
+
+    function initialsFromProfile(p) {
+      const a = (p.first_name || "").trim();
+      const b = (p.last_name || "").trim();
+      const u = (p.username || "").trim();
+      if (a && b) return (a[0] + b[0]).toUpperCase();
+      if (a.length >= 2) return a.slice(0, 2).toUpperCase();
+      if (a) return a.slice(0, 2).toUpperCase();
+      if (u.length >= 2) return u.slice(0, 2).toUpperCase();
+      return "?";
+    }
+
+    function svgAvatarDataUri(initials) {
+      const esc = encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144">' +
+          '<defs><linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">' +
+          '<stop offset="0%" stop-color="#0098ea"/><stop offset="100%" stop-color="#34d399"/>' +
+          '</linearGradient></defs>' +
+          '<rect fill="#141b26" width="144" height="144" rx="72"/>' +
+          '<circle cx="72" cy="72" r="68" fill="url(#g)" opacity="0.35"/>' +
+          '<text x="72" y="88" text-anchor="middle" fill="#f0f4f8" font-size="52" font-family="system-ui,sans-serif" font-weight="700">' +
+          initials.replace(/&/g, "&amp;").replace(/</g, "&lt;") +
+          "</text></svg>"
+      );
+      return "data:image/svg+xml," + esc;
     }
 
     async function postJson(path, body) {
@@ -159,41 +447,80 @@
       return { ok: r.ok, status: r.status, data: j };
     }
 
+    function setAvatar(p) {
+      const img = document.getElementById("avatar");
+      const initials = initialsFromProfile(p);
+      const fallback = svgAvatarDataUri(initials);
+
+      function applyFallback() {
+        img.removeAttribute("src");
+        img.src = fallback;
+        img.alt = initials;
+        img.classList.add("avatar--fallback");
+        img.style.padding = "0";
+      }
+
+      img.onload = function () {
+        img.classList.remove("avatar--fallback");
+      };
+
+      img.onerror = function () {
+        img.onerror = null;
+        applyFallback();
+      };
+
+      if (p.photo_url && String(p.photo_url).trim()) {
+        img.classList.remove("avatar--fallback");
+        img.src = p.photo_url;
+      } else {
+        applyFallback();
+      }
+    }
+
     function renderProfile(p) {
+      const full = [p.first_name, p.last_name].filter(Boolean).join(" ").trim();
+      const uname = (p.username || "").trim();
       document.getElementById("displayName").textContent =
-        [p.first_name, p.last_name].filter(Boolean).join(" ") || "Usuario";
-      const un = p.username ? "@" + p.username : "";
-      document.getElementById("username").textContent = un;
+        full || (uname ? "@" + uname : "Usuario");
+      document.getElementById("username").textContent =
+        full && uname ? "@" + uname : full ? "" : uname ? "@" + uname : "";
+
       document.getElementById("balance").textContent = Number(p.balance_ton).toFixed(4);
-      document.getElementById("refLink").textContent = p.affiliate_link;
+
+      const linkEl = document.getElementById("refLink");
+      const affLink = (p.affiliate_link || "").trim();
+      if (affLink) {
+        linkEl.textContent = affLink;
+        linkEl.classList.remove("ref-box--empty");
+      } else {
+        linkEl.textContent = "Sin enlace — configura BOT_USERNAME en el servidor.";
+        linkEl.classList.add("ref-box--empty");
+      }
+
       document.getElementById("bonusAmt").textContent = Number(p.bonus_amount_ton).toFixed(4);
 
       const refRw = document.getElementById("refRewardLine");
       const refAmt = Number(p.referral_reward_ton);
       if (refAmt > 0) {
         refRw.textContent =
-          "Ganas " + refAmt.toFixed(4) + " TON por cada referido que se registre con tu enlace.";
+          "Ganas " + refAmt.toFixed(4) + " TON por cada referido que use tu enlace.";
         refRw.classList.remove("hidden");
       } else {
         refRw.textContent = "";
         refRw.classList.add("hidden");
       }
 
-      const img = document.getElementById("avatar");
-      if (p.photo_url) {
-        img.src = p.photo_url;
-        img.classList.remove("hidden");
-      } else {
-        img.src = "data:image/svg+xml," + encodeURIComponent(
-          '<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72"><rect fill="%2330363d" width="72" height="72" rx="36"/><text x="36" y="42" text-anchor="middle" fill="%238b949e" font-size="28">?</text></svg>'
-        );
-      }
+      setAvatar(p);
+
+      const foot = document.getElementById("footerBot");
+      const botMatch = affLink.match(/https?:\/\/t\.me\/([^/?#]+)/i);
+      foot.textContent = botMatch ? "@" + botMatch[1] : "";
 
       const btn = document.getElementById("btnBonus");
       const hint = document.getElementById("bonusHint");
       if (p.can_claim_bonus) {
         btn.disabled = false;
-        hint.textContent = "Disponible ahora.";
+        hint.textContent = "Listo para reclamar.";
       } else {
         btn.disabled = true;
         const s = p.next_bonus_seconds || 0;
@@ -209,7 +536,7 @@
       const el = document.getElementById("wdList");
       el.innerHTML = "";
       if (!data.items || !data.items.length) {
-        el.innerHTML = '<div class="muted">Sin solicitudes aún.</div>';
+        el.innerHTML = '<div class="bonus-hint" style="margin-top:0">Sin solicitudes aún.</div>';
         return;
       }
       data.items.forEach((w) => {
@@ -224,23 +551,31 @@
     async function boot() {
       if (!initData()) {
         document.getElementById("loading").innerHTML =
-          '<p>Abre esta página desde Telegram (Mini App).</p>';
+          '<p style="margin:0;line-height:1.5">Abre esta página desde Telegram (Mini App).</p>';
         return;
       }
+
       const { ok, data } = await postJson("/api/me", {});
       document.getElementById("loading").classList.add("hidden");
       document.getElementById("app").classList.remove("hidden");
+
       if (!ok || !data.ok) {
         document.getElementById("wdErr").textContent = data.error || "Error al cargar perfil";
         return;
       }
+
       renderProfile(data.profile);
       await loadWithdrawals();
 
       document.getElementById("copyRef").onclick = () => {
-        const t = document.getElementById("refLink").textContent;
+        const t = document.getElementById("refLink").textContent.trim();
+        if (!t || t.indexOf("http") !== 0) {
+          tg.showAlert("No hay un enlace válido para copiar.");
+          return;
+        }
         navigator.clipboard.writeText(t).then(() => {
           tg.showPopup({ message: "Enlace copiado" });
+          tg.HapticFeedback.notificationOccurred("success");
         });
       };
 
@@ -253,8 +588,7 @@
           tg.showAlert(db.error || "No disponible aún");
           if (db.profile) renderProfile(db.profile);
           else if (db.next_bonus_seconds != null) {
-            const btn = document.getElementById("btnBonus");
-            btn.disabled = true;
+            document.getElementById("btnBonus").disabled = true;
             document.getElementById("bonusHint").textContent =
               "Espera " + Math.ceil(db.next_bonus_seconds / 60) + " min";
           }
