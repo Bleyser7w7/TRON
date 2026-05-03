@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>TON Perfil</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --card: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #0098ea;
+      --ok: #3fb950;
+      --warn: #d29922;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
+      padding-bottom: 32px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .profile-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .avatar {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: var(--border);
+      border: 2px solid var(--accent);
+    }
+    h1 { font-size: 1.25rem; margin: 0 0 4px 0; }
+    .balance {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-top: 12px;
+    }
+    .muted { color: var(--muted); font-size: 0.9rem; }
+    label { display: block; margin-bottom: 6px; font-size: 0.85rem; color: var(--muted); }
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0d1117;
+      color: var(--text);
+      font-size: 1rem;
+      margin-bottom: 12px;
+    }
+    button {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-secondary { background: #21262d; color: var(--text); border: 1px solid var(--border); }
+    .btn-bonus:disabled { opacity: 0.5; cursor: not-allowed; }
+    .ref-box {
+      word-break: break-all;
+      font-size: 0.8rem;
+      background: #0d1117;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px dashed var(--border);
+      margin-top: 8px;
+    }
+    .list-item {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+    .err { color: #f85149; font-size: 0.85rem; margin-top: 8px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div id="loading" class="card">Cargando…</div>
+  <div id="app" class="hidden">
+    <div class="card">
+      <div class="profile-row">
+        <img id="avatar" class="avatar" alt="" src="">
+        <div>
+          <h1 id="displayName">—</h1>
+          <div class="muted" id="username"></div>
+        </div>
+      </div>
+      <div class="balance"><span id="balance">0</span> TON</div>
+      <p class="muted" style="margin-top:8px;">Saldo en la app (demostración).</p>
+    </div>
+
+    <div class="card">
+      <div class="muted">Enlace de afiliado</div>
+      <p class="muted hidden" id="refRewardLine" style="margin-top:10px;"></p>
+      <div class="ref-box" id="refLink"></div>
+      <button type="button" class="btn-secondary" id="copyRef">Copiar enlace</button>
+    </div>
+
+    <div class="card">
+      <button type="button" class="btn-primary btn-bonus" id="btnBonus">Reclamar bonus (+<span id="bonusAmt">0</span> TON)</button>
+      <div class="muted" id="bonusHint"></div>
+    </div>
+
+    <div class="card">
+      <label>Cantidad a retirar (TON)</label>
+      <input type="number" id="wdAmount" step="0.01" min="0.01" placeholder="0.10">
+      <label>Dirección TON (opcional)</label>
+      <input type="text" id="wdAddr" placeholder="UQ...">
+      <button type="button" class="btn-primary" id="btnWithdraw">Solicitar retiro</button>
+      <div class="err" id="wdErr"></div>
+    </div>
+
+    <div class="card">
+      <div class="muted" style="margin-bottom:8px;">Últimos retiros</div>
+      <div id="wdList"></div>
+    </div>
+  </div>
+
+  <script>
+    const API = "";
+
+    const tg = window.Telegram.WebApp;
+    tg.expand();
+    tg.ready();
+
+    function initData() {
+      return tg.initData || "";
+    }
+
+    async function postJson(path, body) {
+      const r = await fetch(API + path, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...body, initData: initData() }),
+      });
+      const j = await r.json().catch(() => ({}));
+      return { ok: r.ok, status: r.status, data: j };
+    }
+
+    function renderProfile(p) {
+      document.getElementById("displayName").textContent =
+        [p.first_name, p.last_name].filter(Boolean).join(" ") || "Usuario";
+      const un = p.username ? "@" + p.username : "";
+      document.getElementById("username").textContent = un;
+      document.getElementById("balance").textContent = Number(p.balance_ton).toFixed(4);
+      document.getElementById("refLink").textContent = p.affiliate_link;
+      document.getElementById("bonusAmt").textContent = Number(p.bonus_amount_ton).toFixed(4);
+
+      const refRw = document.getElementById("refRewardLine");
+      const refAmt = Number(p.referral_reward_ton);
+      if (refAmt > 0) {
+        refRw.textContent =
+          "Ganas " + refAmt.toFixed(4) + " TON por cada referido que se registre con tu enlace.";
+        refRw.classList.remove("hidden");
+      } else {
+        refRw.textContent = "";
+        refRw.classList.add("hidden");
+      }
+
+      const img = document.getElementById("avatar");
+      if (p.photo_url) {
+        img.src = p.photo_url;
+        img.classList.remove("hidden");
+      } else {
+        img.src = "data:image/svg+xml," + encodeURIComponent(
+          '<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72"><rect fill="%2330363d" width="72" height="72" rx="36"/><text x="36" y="42" text-anchor="middle" fill="%238b949e" font-size="28">?</text></svg>'
+        );
+      }
+
+      const btn = document.getElementById("btnBonus");
+      const hint = document.getElementById("bonusHint");
+      if (p.can_claim_bonus) {
+        btn.disabled = false;
+        hint.textContent = "Disponible ahora.";
+      } else {
+        btn.disabled = true;
+        const s = p.next_bonus_seconds || 0;
+        const m = Math.floor(s / 60);
+        const sec = s % 60;
+        hint.textContent = "Próximo bonus en ~" + m + " min " + sec + " s";
+      }
+    }
+
+    async function loadWithdrawals() {
+      const { ok, data } = await postJson("/api/withdrawals", {});
+      if (!ok || !data.ok) return;
+      const el = document.getElementById("wdList");
+      el.innerHTML = "";
+      if (!data.items || !data.items.length) {
+        el.innerHTML = '<div class="muted">Sin solicitudes aún.</div>';
+        return;
+      }
+      data.items.forEach((w) => {
+        const d = document.createElement("div");
+        d.className = "list-item";
+        d.textContent =
+          "#" + w.id + " · " + Number(w.amount_ton).toFixed(4) + " TON · " + w.status + " · " + (w.created_at || "");
+        el.appendChild(d);
+      });
+    }
+
+    async function boot() {
+      if (!initData()) {
+        document.getElementById("loading").innerHTML =
+          '<p>Abre esta página desde Telegram (Mini App).</p>';
+        return;
+      }
+      const { ok, data } = await postJson("/api/me", {});
+      document.getElementById("loading").classList.add("hidden");
+      document.getElementById("app").classList.remove("hidden");
+      if (!ok || !data.ok) {
+        document.getElementById("wdErr").textContent = data.error || "Error al cargar perfil";
+        return;
+      }
+      renderProfile(data.profile);
+      await loadWithdrawals();
+
+      document.getElementById("copyRef").onclick = () => {
+        const t = document.getElementById("refLink").textContent;
+        navigator.clipboard.writeText(t).then(() => {
+          tg.showPopup({ message: "Enlace copiado" });
+        });
+      };
+
+      document.getElementById("btnBonus").onclick = async () => {
+        const { ok: okb, data: db } = await postJson("/api/bonus", {});
+        if (okb && db.ok) {
+          renderProfile(db.profile);
+          tg.HapticFeedback.notificationOccurred("success");
+        } else {
+          tg.showAlert(db.error || "No disponible aún");
+          if (db.profile) renderProfile(db.profile);
+          else if (db.next_bonus_seconds != null) {
+            const btn = document.getElementById("btnBonus");
+            btn.disabled = true;
+            document.getElementById("bonusHint").textContent =
+              "Espera " + Math.ceil(db.next_bonus_seconds / 60) + " min";
+          }
+        }
+      };
+
+      document.getElementById("btnWithdraw").onclick = async () => {
+        document.getElementById("wdErr").textContent = "";
+        const amount = document.getElementById("wdAmount").value;
+        const ton_address = document.getElementById("wdAddr").value;
+        const { ok: ow, data: dw } = await postJson("/api/withdraw", {
+          amount_ton: amount,
+          ton_address: ton_address,
+        });
+        if (ow && dw.ok) {
+          renderProfile(dw.profile);
+          document.getElementById("wdAmount").value = "";
+          tg.showPopup({ message: dw.message || "Solicitud enviada" });
+          await loadWithdrawals();
+        } else {
+          document.getElementById("wdErr").textContent = dw.error || "Error";
+        }
+      };
+    }
+
+    boot();
+  </script>
+</body>
+</html>
